@@ -4,7 +4,7 @@
 Guests can tell Day 1 (Kraków reception) and Day 2 (Zakopane thermal-bath excursion) apart, and can find the timelines, venues and travel guidance at any time, including during the wedding weekend.
 
 ## Requirements
-- Each day shows its date, venue, description, timeline and instructions. Day 1 has blush styling; Day 2 has a powder-blue postcard with mountain and water motifs.
+- Each day shows its date, venue, description, timeline and instructions. Day 1 has blush styling; Day 2 has a soft-sage postcard with mountain and water motifs.
 - The Day 2 itinerary is flexible: departure, baths, optional activities and return, plus meeting point, transport, bath venue and what to bring.
 - Provisional items are visibly marked "to be confirmed" and never look confirmed.
 - Map and direction links. A deep link to the program (for example `#program`).

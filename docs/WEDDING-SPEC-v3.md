@@ -43,25 +43,31 @@ The couple has selected the warm, romantic stationery aesthetic as the primary v
 
 Design language:
 
-- Warm ivory paper with a barely visible grain; pastel pink, powder blue and white floral accents, inspired by the wedding decorations.
+- Warm ivory paper with a barely visible grain; set on a dusty-rose backdrop, with blush, soft sage and white floral accents inspired by the wedding decorations.
 - Soft watercolor botanical illustrations, delicate stems, ribbons, fine borders and occasional scalloped or gently irregular paper edges. Keep ornamentation around content rather than behind legible text.
 - Personal, book-like serif typography with restrained handwritten accents; sentence case and comfortable spacing instead of dramatic uppercase titles.
 - A continuous, mobile-first composition resembling a sequence of stationery pieces: invitation cover, personal letter, program cards, venue postcard, excursion postcard, RSVP reply card and closing signature.
 - Use authentic couple and venue photography selectively, as a printed photograph or postcard framed by the paper layout rather than as a dominant full-screen editorial treatment.
-- Both days belong to the same stationery collection. Day 1 uses blush florals and romantic details; Day 2 uses powder-blue accents with soft watercolor mountain and water motifs, evoking a handwritten travel postcard from the Tatras. Do not introduce a separate outdoor-adventure brand.
+- Both days belong to the same stationery collection. Day 1 uses blush florals and romantic details; Day 2 uses soft sage accents with soft watercolor mountain and water motifs, evoking a handwritten travel postcard from the Tatras. Do not introduce a separate outdoor-adventure brand.
 
-Draw on the supplied references for their vertical storytelling, traditional stationery details, visual timelines and personal line illustrations, but use the selected pastel stationery direction rather than copying their olive, burgundy or high-fashion styling.
+Draw on the supplied references for their vertical storytelling, traditional stationery details, visual timelines and personal line illustrations, but use the selected pastel stationery direction rather than copying their deep olive, burgundy or high-fashion styling.
 
-Suggested palette (provisional):
+Palette (selected; tokens in `web/src/app.css`). Inspired by printed stationery: one ivory paper surface, a dark ink for text, pastels only as panels and hairlines. Text colours meet WCAG AA on paper and the pastel panels, but not on the rose backdrop, so text outside the paper uses Ink.
 
 | Token | Hex | Use |
 |---|---|---|
-| Paper | #FCFAF6 | Main background |
-| Blush | #EAC7CE | Soft panels and floral accents |
-| Powder blue | #D3E2EE | Secondary panels and accents |
-| Dusty rose | #A15C70 | Decorative accents |
-| Ink | #30343B | Readable body copy and controls |
-| Muted blue | #405D75 | Links and primary actions |
+| Backdrop | #E6BFB8 | Dusty-rose page background behind the paper |
+| Paper | #FBF7EF | Main surface for the invitation |
+| Cream | #F7F1E6 | Alternate panels, form fields |
+| Blush | #F5E3DD | Day 1 and letter panels |
+| Rose line | #D4A296 | Hairlines and underlines on blush |
+| Rose ink | #8A4A52 | Names, headings, script accents |
+| Sage mist | #E6ECE5 | Practical-details panels |
+| Sage line | #B3C4B3 | Hairlines on sage panels |
+| Sage ink | #4D6A5C | Links, primary actions, small capitals |
+| Ink | #2C3229 | Body copy and controls |
+| Ink soft | #5A6156 | Secondary text, 'to be confirmed' notes |
+| Rule | #DCDCCB | Fine dividers |
 
 Typography: prefer warm, rounded, bookish serif letterforms over sharp high-contrast fashion typography or all-caps headlines. Use the following proposed type system:
 
@@ -74,7 +80,7 @@ Typography: prefer warm, rounded, bookish serif letterforms over sharp high-cont
 
 Both serif families are proposed for their welcoming, literary character. Use approximately 32–44 px main headings, 24–32 px section headings and 17–19 px body text on mobile; keep form controls at least 16 px. Prefer relaxed line heights (around 1.5–1.7 for body copy), natural sentence case, and modest letter spacing. Use italic serif text for romantic emphasis rather than relying on a script font. Verify the chosen font files cover Norwegian, Polish and any selected Cyrillic languages, and check contrast and readability on mobile.
 
-Use generous whitespace, fine rules, soft paper textures, authentic photography and botanical line art. Let ivory paper remain the dominant surface, with blush and powder blue as subtle accents. Controls should be recognizable and accessible: thin borders, clear labels, understated buttons and visible focus. Avoid dashboard cards in the guest experience, heavy shadows, excessive animation, compulsory envelope animations and autoplay music. Mobile is the primary layout; desktop should resemble an open stationery collection with a comfortable reading column rather than a stretched mobile page. The administrative experience remains functional and need not use decorative stationery styling.
+Use generous whitespace, fine rules, soft paper textures, authentic photography and botanical line art. Let ivory paper remain the dominant surface, on a dusty-rose backdrop, with blush and soft sage as subtle accents. Controls should be recognizable and accessible: thin borders, clear labels, understated buttons and visible focus. Avoid dashboard cards in the guest experience, heavy shadows, excessive animation, compulsory envelope animations and autoplay music. Mobile is the primary layout; desktop should resemble an open stationery collection with a comfortable reading column rather than a stretched mobile page. The administrative experience remains functional and need not use decorative stationery styling.
 
 ### Invitation structure
 

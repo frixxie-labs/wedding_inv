@@ -42,12 +42,14 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 0.75rem;
-		padding: 0.35rem clamp(0.6rem, 2vw, var(--space));
-		background: rgb(253 248 240 / 0.92);
-		backdrop-filter: blur(6px);
+		padding: 0.4rem var(--space);
+		background: rgb(255 252 246 / 0.94);
+		backdrop-filter: blur(8px);
 		border-bottom: 1px solid var(--rule);
-		font-family: var(--font-heading);
-		font-size: 0.95rem;
+		font-size: 0.72rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.2em;
 	}
 
 	ul {
@@ -59,95 +61,76 @@
 	}
 
 	.sections {
-		gap: clamp(0.6rem, 3vw, 1.25rem);
+		gap: clamp(0.75rem, 3vw, 1.5rem);
 		min-width: 0;
 	}
 
-	.sections a {
-		display: inline-block;
-		padding: 0.5rem 0;
-		text-decoration: none;
-		white-space: nowrap;
-	}
-
-	.sections a:hover {
-		text-decoration: underline;
-	}
-
-	/* Segmented switch: every language is one tap away. */
-	.languages {
-		flex-shrink: 0;
-		padding: 0.15rem;
-		background: var(--paper-deep);
-		border: 1px solid var(--rule);
-		border-radius: 999px;
-	}
-
-	.languages a {
-		display: grid;
-		place-items: center;
-		min-width: 2.75rem;
-		min-height: 2.25rem;
-		padding: 0 0.8rem;
-		border-radius: 999px;
+	a {
 		color: var(--ink-soft);
 		text-decoration: none;
 	}
 
-	.languages a:hover {
-		color: var(--rose);
+	a:hover {
+		color: var(--pink-ink);
+	}
+
+	.sections a {
+		display: inline-block;
+		padding: 0.75rem 0;
+		white-space: nowrap;
+	}
+
+	.languages {
+		flex-shrink: 0;
+	}
+
+	.languages li + li::before {
+		content: '·';
+		color: var(--rule);
+	}
+
+	.languages a {
+		display: inline-grid;
+		place-items: center;
+		min-width: 2.25rem;
+		min-height: 2.5rem;
+		padding: 0 0.35rem;
 	}
 
 	.languages a[aria-current] {
-		background: var(--paper);
-		color: var(--rose);
-		box-shadow: 0 1px 3px rgb(90 60 40 / 0.18);
+		color: var(--pink-ink);
+		text-decoration: underline;
+		text-decoration-color: var(--pink);
+		text-underline-offset: 0.5em;
 	}
 
-	.short {
-		display: none;
-		font-size: 0.85rem;
-		letter-spacing: 0.06em;
+	.languages li {
+		display: flex;
+		align-items: center;
 	}
 
-	@media (max-width: 40rem) {
-		.full {
-			position: absolute;
-			width: 1px;
-			height: 1px;
-			overflow: hidden;
-			clip-path: inset(50%);
-			white-space: nowrap;
-		}
-
-		.short {
-			display: inline;
-		}
-
-		.languages a {
-			min-width: 2.4rem;
-			padding: 0 0.4rem;
-		}
+	.full {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 
 	@media (max-width: 24rem) {
 		.nav {
-			font-size: 0.875rem;
+			letter-spacing: 0.12em;
+			padding-inline: 0.75rem;
 		}
 
 		.sections {
-			gap: 0.5rem;
-		}
-	}
-
-	@media (max-width: 21rem) {
-		.nav {
-			font-size: 0.8rem;
+			gap: 0.6rem;
 		}
 
 		.languages a {
-			min-width: 2.2rem;
-			padding: 0 0.3rem;
+			min-width: 2rem;
+			padding: 0 0.2rem;
 		}
 	}
 </style>

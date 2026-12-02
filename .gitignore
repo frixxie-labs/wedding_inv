@@ -7,3 +7,6 @@ target/
 !.env.example
 *.xlsx
 .DS_Store
+.playwright-mcp/
+test-results/
+*.zip

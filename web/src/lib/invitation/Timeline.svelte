@@ -16,7 +16,7 @@
 			</span>
 			<span class="what">
 				{i18n.l(item.title)}
-				{#if item.description}<br /><span class="description">{i18n.l(item.description)}</span>{/if}
+				{#if item.description}<span class="description">{i18n.l(item.description)}</span>{/if}
 			</span>
 		</li>
 	{/each}
@@ -27,42 +27,50 @@
 		margin: 0 0 1.5rem;
 		padding: 0;
 		list-style: none;
-		border-left: 1px solid var(--rule);
 	}
 
 	li {
-		position: relative;
 		display: grid;
-		grid-template-columns: 7.5rem 1fr;
-		gap: 0.75rem;
-		padding: 0.35rem 0 0.35rem 1rem;
+		grid-template-columns: 6.5rem 1fr;
+		gap: 1.25rem;
+		align-items: baseline;
+		padding-block: 0.9rem;
 	}
 
-	li::before {
-		content: '';
-		position: absolute;
-		left: -0.25rem;
-		top: 0.95rem;
-		width: 0.5rem;
-		height: 0.5rem;
-		border-radius: 50%;
-		background: var(--accent, var(--blush));
+	li + li {
+		border-top: 1px solid var(--rule);
 	}
 
+	/* Large italic numerals, as in a printed order of the day. */
 	.time {
-		font-family: var(--font-heading);
-		font-size: 0.95rem;
+		font-size: 1.9rem;
+		font-style: italic;
+		font-weight: 400;
+		line-height: 1;
+		color: var(--pink-ink);
+		text-align: right;
+		font-feature-settings: 'lnum';
+	}
+
+	.time :global(.tbc) {
+		font-size: 1rem;
 	}
 
 	.description {
+		display: block;
 		color: var(--ink-soft);
+		font-style: italic;
 		font-size: 0.95em;
 	}
 
 	@media (max-width: 22rem) {
 		li {
 			grid-template-columns: 1fr;
-			gap: 0;
+			gap: 0.25rem;
+		}
+
+		.time {
+			text-align: left;
 		}
 	}
 </style>

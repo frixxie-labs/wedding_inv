@@ -149,13 +149,13 @@
 	}
 
 	.saved {
-		border-color: var(--powder);
-		background: var(--powder-soft);
+		border-color: var(--rule);
+		background: var(--cream);
 	}
 
 	.error {
-		border-color: var(--rose);
-		background: var(--blush-soft);
+		border-color: var(--pink-ink);
+		background: var(--blush);
 	}
 
 	.summary ul {
@@ -170,21 +170,24 @@
 	}
 
 	.guest {
-		padding-top: 1rem;
+		padding-top: 1.5rem;
 		border-top: 1px solid var(--rule);
 	}
 
 	.guest > legend {
-		font-family: var(--font-heading);
-		font-size: 1.3rem;
-		font-style: italic;
+		font-family: var(--font-script);
+		font-size: 2rem;
+		color: var(--pink-ink);
 		padding: 0;
 		margin-bottom: 0.5rem;
 	}
 
 	.event legend {
-		font-family: var(--font-heading);
-		font-weight: 500;
+		font-size: 0.8rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.18em;
+		color: var(--sage-ink);
 		margin-bottom: 0.25rem;
 	}
 
@@ -205,9 +208,9 @@
 	}
 
 	input[type='radio'] {
-		width: 1.25rem;
-		height: 1.25rem;
-		accent-color: var(--blue);
+		width: 1.15rem;
+		height: 1.15rem;
+		accent-color: var(--pink-ink);
 	}
 
 	.closed,
@@ -218,7 +221,7 @@
 
 	.text {
 		display: block;
-		font-family: var(--font-heading);
+		font-style: italic;
 		margin-top: 0.5rem;
 	}
 
@@ -227,11 +230,19 @@
 		width: 100%;
 		font: inherit;
 		font-size: max(1rem, 16px);
-		padding: 0.5rem 0.75rem;
+		padding: 0.5rem 0.25rem;
 		color: var(--ink);
-		background: #fff;
-		border: 1px solid var(--rule);
-		border-radius: var(--radius);
+		background: transparent;
+		border: 0;
+		border-bottom: 1px solid var(--pink);
+		border-radius: 0;
+		resize: vertical;
+	}
+
+	textarea:focus-visible {
+		outline: none;
+		border-bottom-color: var(--pink-ink);
+		box-shadow: 0 1px 0 var(--pink-ink);
 	}
 
 	.hint {
@@ -240,21 +251,27 @@
 
 	button {
 		display: block;
-		margin: 1.5rem auto 0;
-		padding: 0.75rem 2rem;
+		margin: 2rem auto 0;
+		padding: 0.9rem 2.5rem;
 		min-height: 2.75rem;
-		font-family: var(--font-heading);
-		font-size: 1.05rem;
-		color: #fff;
-		background: var(--blue);
-		border: 1px solid var(--blue);
-		border-radius: 999px;
+		font: inherit;
+		font-size: 0.8rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.25em;
+		color: var(--cream);
+		background: var(--sage-ink);
+		border: 1px solid var(--sage-ink);
+		border-radius: var(--radius);
 		cursor: pointer;
+		transition:
+			background 0.2s,
+			color 0.2s;
 	}
 
 	button:hover:not([disabled]) {
-		background: var(--rose);
-		border-color: var(--rose);
+		background: transparent;
+		color: var(--sage-ink);
 	}
 
 	button[disabled] {

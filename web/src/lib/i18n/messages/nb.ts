@@ -13,7 +13,7 @@ export const nb: Messages = {
 	provisional: 'ikke bekreftet',
 	cover: {
 		invite: 'Sammen med våre familier inviterer vi deg til å feire bryllupet vårt',
-		where: 'Kraków og Zakopane'
+		where: 'Kraków'
 	},
 	letter: { heading: 'Kjære venner og familie' },
 	program: {

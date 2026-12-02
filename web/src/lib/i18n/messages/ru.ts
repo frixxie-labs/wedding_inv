@@ -13,7 +13,7 @@ export const ru: Messages = {
 	provisional: 'уточняется',
 	cover: {
 		invite: 'Вместе с нашими семьями мы приглашаем вас отпраздновать нашу свадьбу',
-		where: 'Краков и Закопане'
+		where: 'Краков'
 	},
 	letter: { heading: 'Дорогие друзья и родные' },
 	program: {

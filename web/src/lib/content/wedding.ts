@@ -5,11 +5,11 @@ import { confirmed, provisional, tbc, type WeddingContent } from './types.ts';
  * as "to be confirmed" until replaced with real details.
  */
 export const wedding: WeddingContent = {
-	couple: provisional('Name & Name'),
+	couple: confirmed('Viktoria & Fredrik'),
 	letter: provisional({
-		en: 'We would love for you to join us for a weekend in Poland: a celebration in Kraków, and a relaxed day together in the mountains. Our personal letter will follow here.',
-		nb: 'Vi vil så gjerne at du blir med oss på en helg i Polen: en feiring i Kraków og en rolig dag sammen i fjellene. Vårt personlige brev kommer her.',
-		ru: 'Мы будем очень рады, если вы проведёте с нами выходные в Польше: праздник в Кракове и спокойный день вместе в горах. Здесь появится наше личное письмо.'
+		en: 'Dear friends and family, we are getting married! We would love for you to join us for a weekend in Poland: a celebration on a rooftop in Kraków, followed by a relaxed day together in the Tatra mountains. Having you there would mean the world to us.',
+		nb: 'Kjære venner og familie, vi skal gifte oss! Vi vil så gjerne at dere blir med oss på en helg i Polen: en feiring på en takterrasse i Kraków, etterfulgt av en rolig dag sammen i Tatrafjellene. Det ville bety alt for oss å ha dere der.',
+		ru: 'Дорогие друзья и родные, мы женимся! Мы будем очень рады, если вы проведёте с нами выходные в Польше: праздник на крыше в Кракове, а затем спокойный день вместе в Татрах. Ваше присутствие очень много для нас значит.'
 	}),
 	day1: {
 		id: 'day1',
@@ -76,11 +76,39 @@ export const wedding: WeddingContent = {
 		return: tbc
 	},
 	details: [
-		{ title: { en: 'Dress code', nb: 'Antrekk', ru: 'Дресс-код' }, body: tbc },
-		{ title: { en: 'Accommodation', nb: 'Overnatting', ru: 'Проживание' }, body: tbc },
-		{ title: { en: 'Getting there', nb: 'Reise', ru: 'Как добраться' }, body: tbc },
-		{ title: { en: 'Gifts', nb: 'Gaver', ru: 'Подарки' }, body: tbc },
+		{
+			title: { en: 'Dress code', nb: 'Antrekk', ru: 'Дресс-код' },
+			body: provisional({
+				en: 'Festive. Bring a warm layer for the rooftop in the evening.',
+				nb: 'Festantrekk. Ta med et varmt plagg til takterrassen om kvelden.',
+				ru: 'Праздничный. Возьмите что-нибудь тёплое на вечер на крыше.'
+			})
+		},
+		{
+			title: { en: 'Accommodation', nb: 'Overnatting', ru: 'Проживание' },
+			body: provisional({
+				en: 'We recommend staying in Kraków’s Old Town, within walking distance of Hotel Kossak.',
+				nb: 'Vi anbefaler overnatting i gamlebyen i Kraków, i gangavstand fra Hotel Kossak.',
+				ru: 'Рекомендуем остановиться в Старом городе Кракова, недалеко от отеля Kossak.'
+			})
+		},
+		{
+			title: { en: 'Getting there', nb: 'Reise', ru: 'Как добраться' },
+			body: provisional({
+				en: 'Fly to Kraków John Paul II Airport (KRK). The city centre is about 30 minutes away by train or taxi.',
+				nb: 'Fly til Kraków lufthavn (KRK). Sentrum er omtrent 30 minutter unna med tog eller taxi.',
+				ru: 'Прилетайте в аэропорт Кракова (KRK). До центра около 30 минут на поезде или такси.'
+			})
+		},
+		{
+			title: { en: 'Gifts', nb: 'Gaver', ru: 'Подарки' },
+			body: provisional({
+				en: 'Your presence is the greatest gift.',
+				nb: 'At dere kommer er den største gaven.',
+				ru: 'Ваше присутствие — лучший подарок.'
+			})
+		},
 		{ title: { en: 'Contact', nb: 'Kontakt', ru: 'Контакты' }, body: tbc }
 	],
-	closing: provisional('Name & Name')
+	closing: confirmed('Viktoria & Fredrik')
 };

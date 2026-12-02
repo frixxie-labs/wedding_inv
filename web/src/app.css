@@ -1,40 +1,40 @@
-/* Warm, cozy stationery: cream paper, candlelight, garden flowers in blush, peach and sage. */
+/* Elegant stationery: ivory paper on a rose backdrop, rose names, soft sage accents, hairline ornaments. */
 :root {
-	--paper: #fdf8f0;
-	--paper-deep: #f1e6d6;
-	--blush: #ecc3c9;
-	--blush-soft: #f8e7e6;
-	--dusty-rose: #d99aa5;
-	--peach: #f1cdb3;
-	--honey: #e3bf7c;
-	--sage: #b9c6a6;
-	--sage-deep: #7f8f6c;
-	--powder: #cfdfeb;
-	--powder-soft: #ebf2f6;
-	--rose: #9c5468;
-	--ink: #3b3330;
-	--ink-soft: #5f5550;
-	--blue: #44617a;
-	--rule: #dccbb5;
+	--cream: #f7f1e6;
+	--paper: #fbf7ef;
+	--backdrop: #e6bfb8;
+	/* Rose backdrop, rose names, soft sage for links, actions and Day 2. Pastels are for surfaces and lines; -ink shades are for text (AA on paper and pastels, not on the backdrop). */
+	--pink: #d4a296;
+	--blush: #f5e3dd;
+	--pink-ink: #8a4a52;
+	--sage: #b3c4b3;
+	--sage-mist: #e6ece5;
+	--sage-ink: #4d6a5c;
+	--ink: #2f3f36;
+	--ink-soft: #55695d;
+	--rule: #dcdccb;
 
-	--font-heading: 'Lora', Georgia, serif;
-	--font-body: 'Alegreya', Georgia, serif;
-	--font-script: 'Parisienne', 'Lora', cursive;
+	--font-display: 'Cormorant Garamond', Georgia, serif;
+	--font-body: 'Cormorant Garamond', Georgia, serif;
+	--font-script: 'Great Vibes', 'Cormorant Garamond', cursive;
 
-	--step-h1: clamp(2rem, 1.6rem + 2vw, 2.75rem);
-	--step-h2: clamp(1.5rem, 1.3rem + 1vw, 2rem);
-	--step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+	--step-h1: clamp(3rem, 2.4rem + 3vw, 4.25rem);
+	--step-h2: clamp(1.75rem, 1.5rem + 1.2vw, 2.4rem);
+	--step-body: clamp(1.15rem, 1.1rem + 0.25vw, 1.3rem);
 
-	--measure: 36rem;
-	--space: clamp(1rem, 0.8rem + 1vw, 1.5rem);
+	--column: min(100%, 34rem);
+	--measure: 28rem;
+	--space: clamp(1.25rem, 1rem + 1.5vw, 2rem);
 	--radius: 2px;
 
 	color-scheme: light;
 }
 
-/* Parisienne has no Cyrillic; use Lora italic for decorative accents in Russian. */
-:root:lang(ru) {
-	--font-script: 'Lora', Georgia, serif;
+@media (min-width: 64rem) {
+	:root {
+		--column: 48rem;
+		--measure: 36rem;
+	}
 }
 
 *,
@@ -46,49 +46,56 @@
 html {
 	-webkit-text-size-adjust: 100%;
 	scroll-behavior: smooth;
-	scroll-padding-top: 4rem;
+	scroll-padding-top: 3.5rem;
 }
 
 body {
 	margin: 0;
-	background-color: var(--paper-deep);
-	/* Linen grain under a soft candlelit glow. */
-	background-image:
-		radial-gradient(ellipse at 50% 0%, rgb(255 236 210 / 0.7), transparent 60%),
-		radial-gradient(ellipse at 0% 100%, rgb(236 195 201 / 0.35), transparent 50%),
-		radial-gradient(ellipse at 100% 60%, rgb(185 198 166 / 0.3), transparent 45%),
-		radial-gradient(rgb(90 60 40 / 0.035) 1px, transparent 1px);
-	background-size:
-		100% 100%,
-		100% 100%,
-		100% 100%,
-		3px 3px;
+	background-color: var(--backdrop);
+	/* Fine paper grain. */
+	background-image: radial-gradient(rgb(120 60 60 / 0.06) 1px, transparent 1px);
+	background-size: 3px 3px;
+	min-height: 100vh;
 	color: var(--ink);
 	font-family: var(--font-body);
 	font-size: var(--step-body);
-	line-height: 1.65;
+	font-weight: 500;
+	line-height: 1.6;
+	font-feature-settings: 'kern', 'liga', 'onum';
 }
 
 h1,
 h2,
 h3 {
-	font-family: var(--font-heading);
-	font-weight: 500;
-	line-height: 1.25;
-	letter-spacing: 0.005em;
+	font-family: var(--font-display);
+	font-weight: 400;
+	line-height: 1.1;
 	margin: 0 0 0.5em;
+	color: var(--pink-ink);
 }
 
 h1 {
 	font-size: var(--step-h1);
 }
 
+/* Section titles: tall, spaced capitals as on engraved stationery. */
 h2 {
 	font-size: var(--step-h2);
+	text-transform: uppercase;
+	letter-spacing: 0.08em;
+	text-align: center;
+	color: var(--sage-ink);
 }
 
 h3 {
-	font-size: 1.2rem;
+	font-size: 0.8rem;
+	font-family: var(--font-body);
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.22em;
+	color: var(--sage-ink);
+	text-align: center;
+	margin-top: 2rem;
 }
 
 p {
@@ -96,30 +103,38 @@ p {
 }
 
 a {
-	color: var(--blue);
-	text-underline-offset: 0.2em;
+	color: var(--sage-ink);
+	text-decoration-color: var(--pink);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.25em;
 }
 
 a:hover {
-	color: var(--rose);
+	color: var(--pink-ink);
 }
 
 :focus-visible {
-	outline: 2px solid var(--blue);
-	outline-offset: 3px;
+	outline: 1px solid currentColor;
+	outline-offset: 4px;
 	border-radius: var(--radius);
 }
 
 .script {
 	font-family: var(--font-script);
-	font-size: 1.6em;
+	font-weight: 400;
+	font-size: 2em;
 	line-height: 1.2;
-	color: var(--rose);
+	color: var(--pink-ink);
+	text-transform: none;
+	letter-spacing: 0;
 }
 
-:root:lang(ru) .script {
-	font-style: italic;
-	font-size: 1.25em;
+.eyebrow {
+	font-size: 0.75rem;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.3em;
+	color: var(--sage-ink);
 }
 
 .visually-hidden {

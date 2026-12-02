@@ -24,7 +24,13 @@
 </p>
 
 <style>
+	.place {
+		text-align: center;
+	}
+
 	.name {
-		font-family: var(--font-heading);
+		font-size: 1.3em;
+		font-style: italic;
+		color: var(--pink-ink);
 	}
 </style>

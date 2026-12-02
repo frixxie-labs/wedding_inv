@@ -12,7 +12,7 @@ export const en = {
 	provisional: 'to be confirmed',
 	cover: {
 		invite: 'Together with our families, we invite you to celebrate our wedding',
-		where: 'Kraków & Zakopane'
+		where: 'Kraków'
 	},
 	letter: { heading: 'Dear friends and family' },
 	program: {
