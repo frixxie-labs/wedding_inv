@@ -33,7 +33,7 @@ A working skeleton of the web app, API, admin CLI and database. It runs locally 
 - Done when: `check`, `lint` and `test` pass. A Playwright smoke test loads `/` and `/api/health` through one origin.
 
 ### F00-3 Run the whole stack locally with one command
-- Scope: a root task runner (`justfile` or `Makefile`) that starts the DB, runs migrations and starts the API and web app. A short `README.md`.
+- Scope: `compose.yaml` runs db, api (`cargo run` with watch restart) and web (Vite dev, `/api` proxied to the api service). A `justfile` and a short `README.md`.
 - Done when: a fresh clone starts the stack with the documented command.
 - Dependencies: F00-1, F00-2.
 

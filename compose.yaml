@@ -1,3 +1,6 @@
+# Development stack: `docker compose up --watch` (or `just dev`).
+# The web app is served on http://localhost:5173 and proxies /api to the API,
+# mirroring the single-origin Ingress used in production.
 services:
   db:
     image: postgres:18
@@ -15,5 +18,61 @@ services:
       timeout: 3s
       retries: 20
 
+  api:
+    image: rust:1
+    working_dir: /app
+    command: cargo run --bin api -- --migrate
+    environment:
+      DATABASE_URL: postgres://wedding:wedding@db:5432/wedding
+      BIND_ADDR: 0.0.0.0:3000
+      RUST_LOG: info,wedding=debug
+      CARGO_TARGET_DIR: /target
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./api:/app
+      - api-target:/target
+      - cargo-registry:/usr/local/cargo/registry
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 120
+    develop:
+      watch:
+        - path: ./api/src
+          action: restart
+        - path: ./api/migrations
+          action: restart
+        - path: ./api/Cargo.toml
+          action: restart
+
+  web:
+    image: node:24
+    working_dir: /app
+    command: sh -c "npm install -g pnpm@12 >/dev/null && pnpm install --frozen-lockfile && pnpm dev --host 0.0.0.0"
+    environment:
+      API_ORIGIN: http://api:3000
+      CI: "true"
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./web:/app
+      - web-node-modules:/app/node_modules
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:5173/ >/dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+
 volumes:
   db-data:
+  api-target:
+  cargo-registry:
+  web-node-modules:
