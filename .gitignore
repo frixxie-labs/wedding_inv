@@ -1,0 +1,9 @@
+node_modules/
+.svelte-kit/
+build/
+target/
+.env
+.env.*
+!.env.example
+*.xlsx
+.DS_Store
