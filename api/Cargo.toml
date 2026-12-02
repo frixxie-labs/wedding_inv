@@ -18,19 +18,30 @@ path = "src/bin/admin.rs"
 [dependencies]
 anyhow = "1"
 axum = "0.8"
+base64 = "0.23.1"
 clap = { version = "4", features = ["derive", "env"] }
+csv = "1.4.0"
+rand = "0.10.4"
+rust_xlsxwriter = "0.105.0"
 serde = { version = "1", features = ["derive"] }
-sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-webpki", "macros", "migrate"] }
+serde_json = "1.0.154"
+sha2 = "0.11.3"
+sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-webpki", "macros", "migrate", "time"] }
 thiserror = "2"
+time = { version = "0.3.55", features = ["serde", "formatting", "parsing", "macros"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "signal"] }
 tower-http = { version = "0.7", features = ["set-header", "trace"] }
+tower_governor = "0.8.0"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 
 [dev-dependencies]
 tower = { version = "0.5", features = ["util"] }
 http-body-util = "0.1"
+proptest = "1.12.0"
+calamine = "0.39.0"
 
 [lints.clippy]
 pedantic = { level = "warn", priority = -1 }
 module_name_repetitions = "allow"
+missing_errors_doc = "allow"

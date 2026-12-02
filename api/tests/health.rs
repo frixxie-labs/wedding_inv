@@ -5,7 +5,7 @@ use tower::ServiceExt;
 
 #[sqlx::test]
 async fn health_reports_ok_when_database_is_reachable(pool: PgPool) {
-    let response = wedding::http::router(pool)
+    let response = wedding::http::router(pool, wedding::http::RateLimit::default())
         .oneshot(Request::get("/api/health").body(Body::empty()).unwrap())
         .await
         .unwrap();
@@ -17,7 +17,7 @@ async fn health_reports_ok_when_database_is_reachable(pool: PgPool) {
 
 #[sqlx::test]
 async fn responses_carry_privacy_headers(pool: PgPool) {
-    let response = wedding::http::router(pool)
+    let response = wedding::http::router(pool, wedding::http::RateLimit::default())
         .oneshot(Request::get("/api/health").body(Body::empty()).unwrap())
         .await
         .unwrap();
@@ -30,7 +30,7 @@ async fn responses_carry_privacy_headers(pool: PgPool) {
 #[sqlx::test]
 async fn health_reports_unavailable_when_database_is_down(pool: PgPool) {
     pool.close().await;
-    let response = wedding::http::router(pool)
+    let response = wedding::http::router(pool, wedding::http::RateLimit::default())
         .oneshot(Request::get("/api/health").body(Body::empty()).unwrap())
         .await
         .unwrap();

@@ -41,9 +41,13 @@ async fn main() -> anyhow::Result<()> {
         .with_context(|| format!("binding {}", args.bind))?;
     tracing::info!(addr = %args.bind, "listening");
 
-    axum::serve(listener, wedding::http::router(pool))
-        .with_graceful_shutdown(shutdown_signal())
-        .await?;
+    axum::serve(
+        listener,
+        wedding::http::router(pool, wedding::http::RateLimit::default())
+            .into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .with_graceful_shutdown(shutdown_signal())
+    .await?;
     Ok(())
 }
 
