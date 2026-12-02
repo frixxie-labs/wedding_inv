@@ -13,6 +13,7 @@ export default defineConfig({
 		{
 			command: 'cargo run --manifest-path ../api/Cargo.toml --bin api -- --migrate',
 			url: 'http://127.0.0.1:3000/api/health',
+			env: { RATE_LIMIT_BURST: '1000' },
 			reuseExistingServer: !process.env.CI,
 			timeout: 300_000
 		},

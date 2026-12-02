@@ -18,3 +18,17 @@ just e2e            # Playwright, mobile and desktop (reuses the API if it is ru
 ```
 
 The web app proxies `/api/*` to the API, which mirrors the single-origin routing in production. API code changes restart the `api` container, which recompiles it. Web changes hot-reload.
+
+## Admin CLI
+
+```sh
+just admin group create "Nordmann" --guest Ola --guest Kari   # prints the private link once
+just admin import guests.csv          # columns: group,guest,events,dietary,note (events: day1;day2)
+just admin group rotate "Nordmann"    # new link; the old one stops working
+just admin event set-deadline day1 2027-04-30T23:59:00+02:00   # or `none`
+just admin responses --event day2 --status attending
+just admin summary
+just admin export guests.xlsx         # add --dietary for the venue list
+```
+
+Links are only shown when they are created or rotated, because the database stores only a digest of each token. Exported workbooks contain personal data, so keep them private.

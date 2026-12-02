@@ -26,6 +26,7 @@ services:
       DATABASE_URL: postgres://wedding:wedding@db:5432/wedding
       BIND_ADDR: 0.0.0.0:3000
       RUST_LOG: info,wedding=debug
+      RATE_LIMIT_BURST: "1000"
       CARGO_TARGET_DIR: /target
     ports:
       - "3000:3000"

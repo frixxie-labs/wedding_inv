@@ -34,6 +34,12 @@ export default defineConfig(
 				extraFileExtensions: ['.svelte'],
 				parser: ts.parser
 			}
+		},
+		rules: {
+			// typescript-eslint cannot infer generic component snippet parameters
+			// (e.g. DetailView's), so they appear as `any`; svelte-check type-checks them.
+			'@typescript-eslint/no-unsafe-argument': 'off',
+			'@typescript-eslint/no-unsafe-member-access': 'off'
 		}
 	},
 	{

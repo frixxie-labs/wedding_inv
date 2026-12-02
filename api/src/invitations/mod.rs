@@ -41,7 +41,8 @@ pub struct ResponseView {
 #[derive(Debug, Serialize)]
 pub struct EventView {
     pub id: String,
-    pub starts_on: Date,
+    /// ISO date, `YYYY-MM-DD`.
+    pub starts_on: String,
     #[serde(with = "time::serde::rfc3339::option")]
     pub rsvp_deadline: Option<OffsetDateTime>,
     /// Whether this group may still change its answers for the event.
@@ -138,7 +139,7 @@ where
         .map(|e| EventView {
             open: rsvp::is_open(e.rsvp_deadline, group.rsvp_reopened, now),
             id: e.id,
-            starts_on: e.starts_on,
+            starts_on: e.starts_on.to_string(),
             rsvp_deadline: e.rsvp_deadline,
         })
         .collect();

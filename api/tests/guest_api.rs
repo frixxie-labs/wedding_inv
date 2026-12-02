@@ -112,6 +112,7 @@ async fn a_token_returns_only_its_own_group(pool: PgPool) {
         .map(|e| e["id"].clone())
         .collect();
     assert_eq!(events, ["day1", "day2"]);
+    assert_eq!(body["events"][0]["starts_on"], "2027-06-11");
 }
 
 #[sqlx::test]

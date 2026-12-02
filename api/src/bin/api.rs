@@ -12,6 +12,9 @@ struct Args {
     database_url: String,
     #[arg(long, env = "BIND_ADDR", default_value = "127.0.0.1:3000")]
     bind: SocketAddr,
+    /// Requests per client a token endpoint accepts in a burst.
+    #[arg(long, env = "RATE_LIMIT_BURST", default_value_t = 30)]
+    rate_limit_burst: u32,
     /// Apply pending migrations before serving.
     #[arg(long, env = "RUN_MIGRATIONS", default_value_t = false)]
     migrate: bool,
@@ -43,8 +46,14 @@ async fn main() -> anyhow::Result<()> {
 
     axum::serve(
         listener,
-        wedding::http::router(pool, wedding::http::RateLimit::default())
-            .into_make_service_with_connect_info::<SocketAddr>(),
+        wedding::http::router(
+            pool,
+            wedding::http::RateLimit {
+                burst: args.rate_limit_burst,
+                ..wedding::http::RateLimit::default()
+            },
+        )
+        .into_make_service_with_connect_info::<SocketAddr>(),
     )
     .with_graceful_shutdown(shutdown_signal())
     .await?;
