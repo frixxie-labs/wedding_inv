@@ -1,0 +1,68 @@
+use std::net::SocketAddr;
+
+use anyhow::Context;
+use clap::Parser;
+use sqlx::postgres::PgPoolOptions;
+use tracing_subscriber::EnvFilter;
+
+#[derive(Parser)]
+#[command(about = "Wedding invitation API")]
+struct Args {
+    #[arg(long, env = "DATABASE_URL", hide_env_values = true)]
+    database_url: String,
+    #[arg(long, env = "BIND_ADDR", default_value = "127.0.0.1:3000")]
+    bind: SocketAddr,
+    /// Apply pending migrations before serving.
+    #[arg(long, env = "RUN_MIGRATIONS", default_value_t = false)]
+    migrate: bool,
+}
+
+#[tokio::main]
+async fn main() -> anyhow::Result<()> {
+    tracing_subscriber::fmt()
+        .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
+        .init();
+
+    let args = Args::parse();
+    let pool = PgPoolOptions::new()
+        .max_connections(10)
+        .connect_lazy(&args.database_url)
+        .context("invalid DATABASE_URL")?;
+
+    if args.migrate {
+        wedding::MIGRATOR
+            .run(&pool)
+            .await
+            .context("running migrations")?;
+    }
+
+    let listener = tokio::net::TcpListener::bind(args.bind)
+        .await
+        .with_context(|| format!("binding {}", args.bind))?;
+    tracing::info!(addr = %args.bind, "listening");
+
+    axum::serve(listener, wedding::http::router(pool))
+        .with_graceful_shutdown(shutdown_signal())
+        .await?;
+    Ok(())
+}
+
+async fn shutdown_signal() {
+    let ctrl_c = async {
+        let _ = tokio::signal::ctrl_c().await;
+    };
+    #[cfg(unix)]
+    let terminate = async {
+        if let Ok(mut s) = tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
+        {
+            s.recv().await;
+        }
+    };
+    #[cfg(not(unix))]
+    let terminate = std::future::pending::<()>();
+
+    tokio::select! {
+        () = ctrl_c => {},
+        () = terminate => {},
+    }
+}
