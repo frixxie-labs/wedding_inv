@@ -21,6 +21,8 @@ struct Row {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ImportGroup {
     pub label: String,
+    /// The group's greeting. Rows may leave it empty or repeat it.
+    pub note: String,
     pub guests: Vec<NewGuest>,
 }
 
@@ -61,24 +63,36 @@ pub fn parse_csv(reader: impl Read) -> Result<Vec<ImportGroup>, Vec<RowError>> {
             }
         };
         match parse_row(&row) {
-            Ok((label, guest)) => {
+            Ok((label, note, guest)) => {
                 let index = groups
                     .iter()
                     .position(|g| g.label == label)
                     .unwrap_or_else(|| {
                         groups.push(ImportGroup {
                             label,
+                            note: String::new(),
                             guests: Vec::new(),
                         });
                         groups.len() - 1
                     });
                 let group = &mut groups[index];
-                if group.guests.iter().any(|g| g.name == guest.name) {
+                if !note.is_empty() && !group.note.is_empty() && note != group.note {
+                    errors.push(RowError {
+                        line,
+                        message: format!(
+                            "the group already has a different note: {:?}",
+                            group.note
+                        ),
+                    });
+                } else if group.guests.iter().any(|g| g.name == guest.name) {
                     errors.push(RowError {
                         line,
                         message: format!("duplicate guest {:?}", guest.name),
                     });
                 } else {
+                    if !note.is_empty() {
+                        group.note = note;
+                    }
                     group.guests.push(guest);
                 }
             }
@@ -96,7 +110,7 @@ pub fn parse_csv(reader: impl Read) -> Result<Vec<ImportGroup>, Vec<RowError>> {
     }
 }
 
-fn parse_row(row: &Row) -> Result<(String, NewGuest), AdminError> {
+fn parse_row(row: &Row) -> Result<(String, String, NewGuest), AdminError> {
     let label = non_empty("group", &row.group)?;
     let events: Vec<String> = row
         .events
@@ -112,17 +126,17 @@ fn parse_row(row: &Row) -> Result<(String, NewGuest), AdminError> {
     }
     Ok((
         label,
+        bounded("note", &row.note)?,
         NewGuest {
             name: non_empty("guest", &row.guest)?,
             events,
             dietary: bounded("dietary", &row.dietary)?,
-            note: bounded("note", &row.note)?,
         },
     ))
 }
 
-/// Imports groups and guests in one transaction. Existing groups and guests
-/// are left as they are (missing event invitations are added), so importing
+/// Imports groups and guests in one transaction. Existing groups (including
+/// their note) and guests are left as they are (missing event invitations are added), so importing
 /// the same file twice changes nothing.
 pub async fn import_csv(pool: &PgPool, groups: &[ImportGroup]) -> Result<ImportReport, AdminError> {
     let mut tx = pool.begin().await?;
@@ -135,7 +149,7 @@ pub async fn import_csv(pool: &PgPool, groups: &[ImportGroup]) -> Result<ImportR
                 .fetch_optional(&mut *tx)
                 .await?;
         let Some(group_id) = existing else {
-            let token = create_group_tx(&mut tx, &group.label, &group.guests).await?;
+            let token = create_group_tx(&mut tx, &group.label, &group.note, &group.guests).await?;
             report.guests_added += group.guests.len();
             report.new_groups.push((group.label.clone(), token));
             continue;

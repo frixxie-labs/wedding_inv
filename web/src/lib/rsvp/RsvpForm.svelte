@@ -3,7 +3,7 @@
 	import { wedding } from '#lib/content/wedding.ts';
 	import { getI18n } from '#lib/i18n/context.ts';
 	import { format, formatDate, formatDateTime, type Localized } from '#lib/i18n/index.ts';
-	import { fieldName, MAX_TEXT_CHARS, openEvents } from './form.ts';
+	import { anyOpen, fieldName, MAX_TEXT_CHARS, openEvents } from './form.ts';
 	import { attendanceOf, type ApiErrorCode, type Attendance, type Invitation } from './types.ts';
 
 	let {
@@ -26,7 +26,7 @@
 			.filter((d): d is string => d !== null)
 			.sort()[0]
 	);
-	const anyOpen = $derived(invitation.guests.some((g) => openEvents(invitation, g).length > 0));
+	const canEdit = $derived(anyOpen(invitation));
 	const answered = $derived(
 		invitation.guests.some((g) => g.responses.some((r) => r.attendance !== 'pending'))
 	);
@@ -112,19 +112,45 @@
 					aria-describedby="{fieldName.dietary(guest.id)}-hint">{guest.dietary}</textarea
 				>
 				<p class="hint" id="{fieldName.dietary(guest.id)}-hint">{i18n.t.rsvp.dietaryHint}</p>
-
-				<label class="text" for={fieldName.note(guest.id)}>{i18n.t.rsvp.note}</label>
-				<textarea
-					id={fieldName.note(guest.id)}
-					name={fieldName.note(guest.id)}
-					maxlength={MAX_TEXT_CHARS}
-					rows="2">{guest.note}</textarea
-				>
 			{/if}
 		</fieldset>
 	{/each}
 
-	{#if anyOpen}
+	{#if canEdit}
+		<fieldset class="guest together">
+			<legend>{i18n.t.rsvp.together}</legend>
+
+			<fieldset class="travel" aria-describedby="travel-hint">
+				<legend>{i18n.t.rsvp.travel}</legend>
+				<p class="hint" id="travel-hint">{i18n.t.rsvp.travelHint}</p>
+				<div class="dates">
+					<label>
+						<span class="text">{i18n.t.rsvp.arrival}</span>
+						<input
+							type="datetime-local"
+							name={fieldName.arrival}
+							value={invitation.stay.arrival ?? ''}
+						/>
+					</label>
+					<label>
+						<span class="text">{i18n.t.rsvp.departure}</span>
+						<input
+							type="datetime-local"
+							name={fieldName.departure}
+							value={invitation.stay.departure ?? ''}
+						/>
+					</label>
+				</div>
+			</fieldset>
+
+			<label class="text" for={fieldName.note}>{i18n.t.rsvp.note}</label>
+			<textarea id={fieldName.note} name={fieldName.note} maxlength={MAX_TEXT_CHARS} rows="3"
+				>{invitation.note}</textarea
+			>
+		</fieldset>
+	{/if}
+
+	{#if canEdit}
 		<button type="submit" disabled={submitting} aria-busy={submitting}>
 			{submitting ? i18n.t.rsvp.sending : answered ? i18n.t.rsvp.update : i18n.t.rsvp.submit}
 		</button>
@@ -225,7 +251,8 @@
 		margin-top: 0.5rem;
 	}
 
-	textarea {
+	textarea,
+	input[type='datetime-local'] {
 		display: block;
 		width: 100%;
 		font: inherit;
@@ -236,13 +263,32 @@
 		border: 0;
 		border-bottom: 1px solid var(--pink);
 		border-radius: 0;
+	}
+
+	textarea {
 		resize: vertical;
 	}
 
-	textarea:focus-visible {
+	textarea:focus-visible,
+	input[type='datetime-local']:focus-visible {
 		outline: none;
 		border-bottom-color: var(--pink-ink);
 		box-shadow: 0 1px 0 var(--pink-ink);
+	}
+
+	.travel legend {
+		font-size: 0.8rem;
+		font-weight: 600;
+		text-transform: uppercase;
+		letter-spacing: 0.18em;
+		color: var(--sage-ink);
+		margin-bottom: 0.25rem;
+	}
+
+	.dates {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+		gap: 0.5rem 1.5rem;
 	}
 
 	.hint {

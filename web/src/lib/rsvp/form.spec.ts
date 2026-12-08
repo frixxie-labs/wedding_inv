@@ -29,9 +29,10 @@ const invitationArb: fc.Arbitrary<Invitation> = fc
 			id: g.id,
 			name: g.name,
 			dietary: '',
-			note: '',
 			responses: g.invited.map((event_id) => ({ event_id, attendance: g.attendance }))
-		}))
+		})),
+		stay: { arrival: null, departure: null },
+		note: ''
 	}));
 
 const choicesArb = (invitation: Invitation) =>
@@ -43,8 +44,7 @@ const choicesArb = (invitation: Invitation) =>
 						fc.constantFrom<Answer | undefined>('attending', 'declined', undefined)
 					)
 				),
-				dietary: fc.string({ maxLength: 20 }),
-				note: fc.string({ maxLength: 20 })
+				dietary: fc.string({ maxLength: 20 })
 			})
 		)
 	);
@@ -62,7 +62,6 @@ describe('submissionFromForm', () => {
 							if (answer) form.set(fieldName.answer(guest.id, eventId), answer);
 						});
 						form.set(fieldName.dietary(guest.id), choices[i].dietary);
-						form.set(fieldName.note(guest.id), choices[i].note);
 					});
 
 					const submission = submissionFromForm(form, invitation);
@@ -74,7 +73,6 @@ describe('submissionFromForm', () => {
 							{
 								guest_id: guest.id,
 								dietary: choices[i].dietary.trim(),
-								note: choices[i].note.trim(),
 								responses: eventIds.flatMap((eventId, j) => {
 									const answer = choices[i].answers[j];
 									return open.includes(eventId) && answer
@@ -98,10 +96,11 @@ describe('submissionFromForm', () => {
 					id: 1,
 					name: 'Ola',
 					dietary: '',
-					note: '',
 					responses: [{ event_id: 'day1', attendance: 'pending' }]
 				}
-			]
+			],
+			stay: { arrival: null, departure: null },
+			note: ''
 		};
 		const form = new FormData();
 		form.set(fieldName.answer(1, 'day1'), 'pending');
@@ -120,15 +119,65 @@ describe('submissionFromForm', () => {
 					id: 1,
 					name: 'Per',
 					dietary: '',
-					note: '',
 					responses: [{ event_id: 'day1', attendance: 'pending' }]
 				}
-			]
+			],
+			stay: { arrival: null, departure: null },
+			note: ''
 		};
 		const form = new FormData();
 		form.set(fieldName.answer(1, 'day2'), 'attending');
 
 		expect(submissionFromForm(form, invitation).guests[0].responses).toEqual([]);
+	});
+});
+
+describe('submissionFromForm for the whole invitation', () => {
+	const invitation = (open: boolean): Invitation => ({
+		events: [{ id: 'day1', starts_on: '2027-06-11', rsvp_deadline: null, open }],
+		guests: [
+			{
+				id: 1,
+				name: 'Ola',
+				dietary: '',
+				responses: [{ event_id: 'day1', attendance: 'pending' }]
+			}
+		],
+		stay: { arrival: null, departure: null },
+		note: ''
+	});
+
+	it('reads the trimmed greeting and the arrival and departure', () => {
+		const form = new FormData();
+		form.set(fieldName.note, '  Gratulerer! ');
+		form.set(fieldName.arrival, '2027-06-10T14:30');
+		form.set(fieldName.departure, '2027-06-13T09:15');
+
+		const submission = submissionFromForm(form, invitation(true));
+
+		expect(submission.note).toBe('Gratulerer!');
+		expect(submission.stay).toEqual({
+			arrival: '2027-06-10T14:30',
+			departure: '2027-06-13T09:15'
+		});
+	});
+
+	it.each(['', '   ', 'tomorrow', '2027-06-10'])('treats %j as an unknown time', (value) => {
+		const form = new FormData();
+		form.set(fieldName.arrival, value);
+
+		expect(submissionFromForm(form, invitation(true)).stay?.arrival).toBeNull();
+	});
+
+	it('leaves the greeting and stay unchanged when every event is closed', () => {
+		const form = new FormData();
+		form.set(fieldName.note, 'Hei');
+		form.set(fieldName.arrival, '2027-06-10T14:30');
+
+		const submission = submissionFromForm(form, invitation(false));
+
+		expect(submission.note).toBeUndefined();
+		expect(submission.stay).toBeUndefined();
 	});
 });
 

@@ -234,3 +234,75 @@ async fn dietary_export_lists_only_attending_guests_with_needs(pool: PgPool) {
         ]]
     );
 }
+
+#[sqlx::test]
+async fn guest_list_shows_the_group_arrival_and_departure(pool: PgPool) {
+    import(&pool, CSV).await.unwrap();
+    sqlx::query(
+        "UPDATE invitation_group SET arrival = '2027-06-10 14:30', departure = NULL
+         WHERE label = 'Nordmann'",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    let sheets = exports::guest_sheets(&reports::guest_lines(&pool).await.unwrap(), &events());
+
+    let guests = &sheets[0];
+    let column = |title: &str| guests.header.iter().position(|h| *h == title).unwrap();
+    let (arrival, departure) = (column("Arrival"), column("Departure"));
+    let nordmann: Vec<_> = guests
+        .rows
+        .iter()
+        .filter(|row| row[0] == exports::Cell::Text("Nordmann".into()))
+        .collect();
+    assert_eq!(
+        nordmann.len(),
+        2,
+        "every guest in the group shows the dates"
+    );
+    for row in nordmann {
+        assert_eq!(row[arrival], exports::Cell::Text("2027-06-10 14:30".into()));
+        assert_eq!(row[departure], exports::Cell::Text(String::new()));
+    }
+}
+
+#[sqlx::test]
+async fn the_note_is_shared_by_everyone_in_the_group(pool: PgPool) {
+    let csv = "group,guest,events,dietary,note\n\
+               Nordmann,Ola,day1,,Ser frem til det\n\
+               Nordmann,Kari,day1,,\n\
+               Smith,Jane,day1,,\n";
+    import(&pool, csv).await.unwrap();
+
+    let notes = |lines: Vec<reports::GuestLine>| -> Vec<(String, String)> {
+        lines.into_iter().map(|g| (g.name, g.note)).collect()
+    };
+    assert_eq!(
+        notes(reports::guest_lines(&pool).await.unwrap()),
+        [
+            ("Kari".into(), "Ser frem til det".into()),
+            ("Ola".into(), "Ser frem til det".into()),
+            ("Jane".into(), String::new()),
+        ]
+    );
+
+    guests::set_note(&pool, "Smith", "  See you there ")
+        .await
+        .unwrap();
+    let lines = reports::guest_lines(&pool).await.unwrap();
+    assert_eq!(lines[2].note, "See you there");
+    assert!(matches!(
+        guests::set_note(&pool, "Nobody", "x").await,
+        Err(AdminError::GroupNotFound(_))
+    ));
+}
+
+#[test]
+fn different_notes_within_one_group_are_rejected() {
+    let csv = "group,guest,events,dietary,note\n\
+               Nordmann,Ola,day1,,Hei\n\
+               Nordmann,Kari,day1,,Hallo\n";
+    let errors = guests::parse_csv(csv.as_bytes()).unwrap_err();
+    assert_eq!(errors.iter().map(|e| e.line).collect::<Vec<_>>(), [3]);
+}

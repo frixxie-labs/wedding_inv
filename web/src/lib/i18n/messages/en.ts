@@ -43,7 +43,12 @@ export const en = {
 		declined: 'Regretfully declines',
 		dietary: 'Dietary requirements or allergies',
 		dietaryHint: 'Leave empty if none.',
-		note: 'A note for us (optional)',
+		together: 'For all of you',
+		travel: 'Your travel (optional)',
+		arrival: 'Arrival in Kraków',
+		departure: 'Departure from Kraków',
+		travelHint: 'Local time in Kraków. It helps us plan the days around the wedding.',
+		note: 'A greeting for us (optional)',
 		closed: 'Replies for this day are closed. Please contact us if something has changed.',
 		submit: 'Send reply',
 		update: 'Update reply',
@@ -55,7 +60,8 @@ export const en = {
 			not_found: 'This invitation link is no longer valid. Please contact us for a new one.',
 			not_invited: 'Something did not match your invitation. Please reload the page and try again.',
 			deadline_passed: 'The reply date has passed. Please contact us if something has changed.',
-			invalid: 'Please check your reply. Texts can be at most 500 characters.',
+			invalid:
+				'Please check your reply. Texts can be at most 500 characters, and departure cannot be before arrival.',
 			internal: 'Something went wrong on our side. Please try again in a moment.',
 			unavailable: 'We could not reach the server. Please try again in a moment.'
 		}

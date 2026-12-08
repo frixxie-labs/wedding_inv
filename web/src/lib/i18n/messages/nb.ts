@@ -44,6 +44,11 @@ export const nb: Messages = {
 		declined: 'Kan dessverre ikke komme',
 		dietary: 'Matbehov eller allergier',
 		dietaryHint: 'La feltet stå tomt hvis du ikke har noen.',
+		together: 'For dere alle',
+		travel: 'Reisen deres (valgfritt)',
+		arrival: 'Ankomst i Kraków',
+		departure: 'Avreise fra Kraków',
+		travelHint: 'Lokal tid i Kraków. Det hjelper oss å planlegge dagene rundt bryllupet.',
 		note: 'En hilsen til oss (valgfritt)',
 		closed: 'Svarfristen for denne dagen er ute. Ta kontakt med oss hvis noe har endret seg.',
 		submit: 'Send svar',
@@ -56,7 +61,8 @@ export const nb: Messages = {
 			not_found: 'Denne invitasjonslenken er ikke lenger gyldig. Ta kontakt med oss for en ny.',
 			not_invited: 'Noe stemte ikke med invitasjonen din. Last inn siden på nytt og prøv igjen.',
 			deadline_passed: 'Svarfristen er ute. Ta kontakt med oss hvis noe har endret seg.',
-			invalid: 'Sjekk svaret ditt. Tekstene kan være på høyst 500 tegn.',
+			invalid:
+				'Sjekk svaret ditt. Tekstene kan være på høyst 500 tegn, og avreise kan ikke være før ankomst.',
 			internal: 'Noe gikk galt hos oss. Prøv igjen om litt.',
 			unavailable: 'Vi fikk ikke kontakt med serveren. Prøv igjen om litt.'
 		}

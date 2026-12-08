@@ -89,6 +89,11 @@ enum GroupCmd {
     Rotate {
         label: String,
     },
+    /// Set the group's greeting to the couple (empty clears it).
+    Note {
+        label: String,
+        note: String,
+    },
     /// Make the link stop working.
     Revoke {
         label: String,
@@ -128,8 +133,6 @@ enum GuestCmd {
         rename: Option<String>,
         #[arg(long)]
         dietary: Option<String>,
-        #[arg(long)]
-        note: Option<String>,
     },
     Move {
         group: String,
@@ -319,17 +322,22 @@ async fn responses(
         });
         event_ok && status_ok && (!dietary || !g.dietary.is_empty())
     };
-    println!("group\tname\t{}\tdietary\tnote", events.join("\t"));
+    println!(
+        "group\tname\t{}\tarrival\tdeparture\tdietary\tnote",
+        events.join("\t")
+    );
     for g in lines.iter().filter(|g| matches(g)) {
         let statuses: Vec<_> = events
             .iter()
             .map(|e| g.status(e).map_or("-", Attendance::as_str))
             .collect();
         println!(
-            "{}\t{}\t{}\t{}\t{}",
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}",
             g.group,
             g.name,
             statuses.join("\t"),
+            reports::local_time_text(g.stay.arrival),
+            reports::local_time_text(g.stay.departure),
             g.dietary,
             g.note
         );
@@ -394,6 +402,7 @@ async fn group(pool: &PgPool, cmd: GroupCmd, base_url: &str) -> anyhow::Result<(
             let token = guests::rotate_link(pool, &label).await?;
             print_link(&label, &token, base_url);
         }
+        GroupCmd::Note { label, note } => guests::set_note(pool, &label, &note).await?,
         GroupCmd::Revoke { label } => {
             guests::revoke_link(pool, &label).await?;
             println!("{label}: link revoked");
@@ -426,12 +435,10 @@ async fn guest(pool: &PgPool, cmd: GuestCmd) -> anyhow::Result<()> {
             name,
             rename,
             dietary,
-            note,
         } => {
             let edit = GuestEdit {
                 name: rename,
                 dietary,
-                note,
             };
             guests::edit_guest(pool, &group, &name, &edit).await?;
         }

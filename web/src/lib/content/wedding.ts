@@ -27,9 +27,7 @@ export const wedding: WeddingContent = {
 				ru: 'Отель Kossak, ресторан на крыше'
 			},
 			address: confirmed('plac Kossaka 1, 31-106 Kraków, Poland'),
-			mapUrl: confirmed(
-				'https://www.google.com/maps/search/?api=1&query=Hotel+Kossak+Krak%C3%B3w'
-			)
+			mapUrl: confirmed('https://www.google.com/maps/search/?api=1&query=Hotel+Kossak+Krak%C3%B3w')
 		}),
 		timeline: [
 			{

@@ -5,9 +5,9 @@ mod token;
 
 use serde::Serialize;
 use sqlx::{FromRow, PgExecutor, PgPool};
-use time::{Date, OffsetDateTime};
+use time::{Date, OffsetDateTime, PrimitiveDateTime};
 
-use crate::rsvp::{self, Attendance};
+use crate::rsvp::{self, Attendance, Stay};
 pub use token::{Token, TokenDigest};
 
 #[derive(Debug, Serialize)]
@@ -19,6 +19,9 @@ pub struct Invitation {
     pub label: String,
     pub guests: Vec<GuestView>,
     pub events: Vec<EventView>,
+    pub stay: Stay,
+    /// A greeting to the couple from the whole group.
+    pub note: String,
 }
 
 #[derive(Debug, Serialize)]
@@ -26,7 +29,6 @@ pub struct GuestView {
     pub id: i64,
     pub name: String,
     pub dietary: String,
-    pub note: String,
     pub responses: Vec<ResponseView>,
 }
 
@@ -54,6 +56,9 @@ struct GroupRow {
     id: i64,
     label: String,
     rsvp_reopened: bool,
+    arrival: Option<PrimitiveDateTime>,
+    departure: Option<PrimitiveDateTime>,
+    note: String,
 }
 
 #[derive(FromRow)]
@@ -61,7 +66,6 @@ struct GuestRow {
     id: i64,
     name: String,
     dietary: String,
-    note: String,
 }
 
 #[derive(FromRow)]
@@ -79,7 +83,7 @@ pub async fn find(
     now: OffsetDateTime,
 ) -> sqlx::Result<Option<Invitation>> {
     let Some(group) = sqlx::query_as::<_, GroupRow>(
-        "SELECT id, label, rsvp_reopened FROM invitation_group
+        "SELECT id, label, rsvp_reopened, arrival, departure, note FROM invitation_group
          WHERE token_digest = $1 AND revoked_at IS NULL",
     )
     .bind(&digest.0[..])
@@ -96,7 +100,7 @@ where
     E: PgExecutor<'e> + Copy,
 {
     let guests = sqlx::query_as::<_, GuestRow>(
-        "SELECT id, name, dietary, note FROM guest WHERE group_id = $1 ORDER BY id",
+        "SELECT id, name, dietary FROM guest WHERE group_id = $1 ORDER BY id",
     )
     .bind(group.id)
     .fetch_all(executor)
@@ -130,7 +134,6 @@ where
             id: g.id,
             name: g.name,
             dietary: g.dietary,
-            note: g.note,
         })
         .collect();
 
@@ -149,5 +152,10 @@ where
         label: group.label,
         guests,
         events,
+        stay: Stay {
+            arrival: group.arrival,
+            departure: group.departure,
+        },
+        note: group.note,
     })
 }

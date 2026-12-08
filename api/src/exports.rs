@@ -5,7 +5,7 @@ use std::path::Path;
 
 use rust_xlsxwriter::{Format, Workbook, XlsxError};
 
-use crate::reports::{GuestLine, summarize};
+use crate::reports::{GuestLine, local_time_text, summarize};
 use crate::rsvp::Attendance;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -52,7 +52,7 @@ pub fn guest_sheets(guests: &[GuestLine], events: &[String]) -> Vec<Sheet> {
         "day2" => "Day 2",
         _ => "Event",
     }));
-    header.extend(["Dietary requirements", "Note"]);
+    header.extend(["Arrival", "Departure", "Dietary requirements", "Note"]);
 
     let all = Sheet {
         name: "Guests".into(),
@@ -62,7 +62,12 @@ pub fn guest_sheets(guests: &[GuestLine], events: &[String]) -> Vec<Sheet> {
             .map(|g| {
                 let mut row = vec![text(&g.group), text(&g.name)];
                 row.extend(events.iter().map(|e| text(status_text(g.status(e)))));
-                row.extend([text(&g.dietary), text(&g.note)]);
+                row.extend([
+                    Cell::Text(local_time_text(g.stay.arrival)),
+                    Cell::Text(local_time_text(g.stay.departure)),
+                    text(&g.dietary),
+                    text(&g.note),
+                ]);
                 row
             })
             .collect(),

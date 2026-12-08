@@ -40,7 +40,7 @@ impl From<RsvpError> for ApiError {
     fn from(err: RsvpError) -> Self {
         match err {
             RsvpError::UnknownGuest | RsvpError::NotInvited => Self::NotInvited,
-            RsvpError::Duplicate | RsvpError::TooLong => Self::Invalid,
+            RsvpError::Duplicate | RsvpError::TooLong | RsvpError::StayOutOfOrder => Self::Invalid,
             RsvpError::DeadlinePassed => Self::DeadlinePassed,
         }
     }

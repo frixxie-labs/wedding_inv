@@ -10,7 +10,6 @@ export type Guest = {
 	readonly id: number;
 	readonly name: string;
 	readonly dietary: string;
-	readonly note: string;
 	readonly responses: readonly GuestResponse[];
 };
 
@@ -21,18 +20,31 @@ export type InvitedEvent = {
 	readonly open: boolean;
 };
 
+/** A local Kraków date and time, `YYYY-MM-DDTHH:MM` (as from `datetime-local`). */
+export type LocalDateTime = string;
+
+export type Stay = {
+	readonly arrival: LocalDateTime | null;
+	readonly departure: LocalDateTime | null;
+};
+
 export type Invitation = {
 	readonly guests: readonly Guest[];
 	readonly events: readonly InvitedEvent[];
+	readonly stay: Stay;
+	/** A greeting to the couple from the whole invitation. */
+	readonly note: string;
 };
 
 export type Submission = {
 	guests: {
 		guest_id: number;
 		dietary: string;
-		note: string;
 		responses: { event_id: string; attendance: Answer }[];
 	}[];
+	/** Omitted to leave the saved value unchanged. */
+	stay?: Stay;
+	note?: string;
 };
 
 export const apiErrors = [

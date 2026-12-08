@@ -15,7 +15,6 @@ pub struct NewGuest {
     pub name: String,
     pub events: Vec<String>,
     pub dietary: String,
-    pub note: String,
 }
 
 impl NewGuest {
@@ -25,7 +24,6 @@ impl NewGuest {
             name: name.to_owned(),
             events: events.iter().map(|e| (*e).to_owned()).collect(),
             dietary: String::new(),
-            note: String::new(),
         }
     }
 }
@@ -34,7 +32,6 @@ impl NewGuest {
 pub struct GuestEdit {
     pub name: Option<String>,
     pub dietary: Option<String>,
-    pub note: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, sqlx::FromRow)]
@@ -125,12 +122,11 @@ async fn ensure_event(tx: &mut Tx<'_>, event: &str) -> Result<(), AdminError> {
 async fn insert_guest(tx: &mut Tx<'_>, group: i64, guest: &NewGuest) -> Result<i64, AdminError> {
     let name = non_empty("guest name", &guest.name)?;
     let id = sqlx::query_scalar(
-        "INSERT INTO guest (group_id, name, dietary, note) VALUES ($1, $2, $3, $4) RETURNING id",
+        "INSERT INTO guest (group_id, name, dietary) VALUES ($1, $2, $3) RETURNING id",
     )
     .bind(group)
     .bind(&name)
     .bind(bounded("dietary", &guest.dietary)?)
-    .bind(bounded("note", &guest.note)?)
     .fetch_one(&mut **tx)
     .await
     .map_err(|e| unique_violation(e, format!("guest {name:?}")))?;
@@ -159,7 +155,7 @@ pub async fn create_group(
     guests: &[NewGuest],
 ) -> Result<Token, AdminError> {
     let mut tx = pool.begin().await?;
-    let token = create_group_tx(&mut tx, label, guests).await?;
+    let token = create_group_tx(&mut tx, label, "", guests).await?;
     tx.commit().await?;
     Ok(token)
 }
@@ -167,6 +163,7 @@ pub async fn create_group(
 async fn create_group_tx(
     tx: &mut Tx<'_>,
     label: &str,
+    note: &str,
     guests: &[NewGuest],
 ) -> Result<Token, AdminError> {
     let label = non_empty("label", label)?;
@@ -177,10 +174,11 @@ async fn create_group_tx(
     }
     let token = Token::generate();
     let group: i64 = sqlx::query_scalar(
-        "INSERT INTO invitation_group (label, token_digest) VALUES ($1, $2) RETURNING id",
+        "INSERT INTO invitation_group (label, token_digest, note) VALUES ($1, $2, $3) RETURNING id",
     )
     .bind(&label)
     .bind(&token.digest().0[..])
+    .bind(bounded("note", note)?)
     .fetch_one(&mut **tx)
     .await
     .map_err(|e| unique_violation(e, format!("group {label:?}")))?;
@@ -252,6 +250,19 @@ pub async fn remove_group(pool: &PgPool, label: &str) -> Result<(), AdminError> 
     update_group(pool, label, "DELETE FROM invitation_group WHERE label = $1").await
 }
 
+/// Sets the group's greeting to the couple. An empty note clears it.
+pub async fn set_note(pool: &PgPool, label: &str, note: &str) -> Result<(), AdminError> {
+    let updated = sqlx::query("UPDATE invitation_group SET note = $2 WHERE label = $1")
+        .bind(label)
+        .bind(bounded("note", note)?)
+        .execute(pool)
+        .await?;
+    if updated.rows_affected() == 0 {
+        return Err(AdminError::GroupNotFound(label.to_owned()));
+    }
+    Ok(())
+}
+
 pub async fn list_groups(pool: &PgPool) -> Result<Vec<GroupSummary>, AdminError> {
     Ok(sqlx::query_as(
         "SELECT g.label, count(gu.id) AS guests,
@@ -289,20 +300,13 @@ pub async fn edit_guest(
         .as_deref()
         .map(|d| bounded("dietary", d))
         .transpose()?;
-    let note = edit
-        .note
-        .as_deref()
-        .map(|n| bounded("note", n))
-        .transpose()?;
     sqlx::query(
-        "UPDATE guest SET name = coalesce($2, name), dietary = coalesce($3, dietary),
-                          note = coalesce($4, note)
+        "UPDATE guest SET name = coalesce($2, name), dietary = coalesce($3, dietary)
          WHERE id = $1",
     )
     .bind(id)
     .bind(&new_name)
     .bind(dietary)
-    .bind(note)
     .execute(&mut *tx)
     .await
     .map_err(|e| unique_violation(e, format!("guest {:?}", new_name.unwrap_or_default())))?;

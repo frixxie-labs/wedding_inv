@@ -293,3 +293,92 @@ async fn deadline_closes_answers_until_reopened(pool: PgPool) {
         StatusCode::OK
     );
 }
+
+// --- F09: arrival and departure ----------------------------------------------
+
+#[sqlx::test]
+async fn stay_is_saved_kept_when_omitted_and_can_be_cleared(pool: PgPool) {
+    let token = household(&pool).await;
+    let app = app(pool);
+    let uri = format!("/api/invitations/{token}");
+    let rsvp = format!("{uri}/rsvp");
+
+    let (_, initial) = send(&app, "GET", &uri, None).await;
+    assert_eq!(
+        initial["stay"],
+        json!({ "arrival": null, "departure": null })
+    );
+
+    let stay = json!({ "arrival": "2027-06-10T14:30", "departure": "2027-06-13T09:15" });
+    let (code, saved) = send(
+        &app,
+        "PUT",
+        &rsvp,
+        Some(json!({ "guests": [], "stay": stay })),
+    )
+    .await;
+    assert_eq!(code, StatusCode::OK);
+    assert_eq!(saved["stay"], stay);
+
+    let (_, kept) = send(&app, "PUT", &rsvp, Some(json!({ "guests": [] }))).await;
+    assert_eq!(kept["stay"], stay, "omitting stay leaves it unchanged");
+
+    let cleared = json!({ "arrival": null, "departure": null });
+    let (_, reloaded) = send(
+        &app,
+        "PUT",
+        &rsvp,
+        Some(json!({ "guests": [], "stay": cleared })),
+    )
+    .await;
+    assert_eq!(reloaded["stay"], cleared);
+}
+
+#[sqlx::test]
+async fn departure_before_arrival_is_rejected_without_writing(pool: PgPool) {
+    let token = household(&pool).await;
+    let app = app(pool);
+    let uri = format!("/api/invitations/{token}");
+    let (_, invitation) = send(&app, "GET", &uri, None).await;
+
+    let body = json!({
+        "guests": [{ "guest_id": guest_id(&invitation, "Ola"),
+            "responses": [{ "event_id": "day1", "attendance": "attending" }] }],
+        "stay": { "arrival": "2027-06-13T10:00", "departure": "2027-06-10T10:00" },
+    });
+    let (code, error) = send(&app, "PUT", &format!("{uri}/rsvp"), Some(body)).await;
+    assert_eq!(code, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(error, json!({ "error": "invalid" }));
+
+    let (_, reloaded) = send(&app, "GET", &uri, None).await;
+    assert_eq!(status(&reloaded, "Ola", "day1"), "pending");
+    assert_eq!(reloaded["stay"]["arrival"], Value::Null);
+}
+
+#[sqlx::test]
+async fn the_greeting_belongs_to_the_invitation(pool: PgPool) {
+    let token = household(&pool).await;
+    let app = app(pool);
+    let uri = format!("/api/invitations/{token}");
+    let (_, initial) = send(&app, "GET", &uri, None).await;
+    assert_eq!(initial["note"], "");
+    assert!(
+        initial["guests"][0].get("note").is_none(),
+        "guests no longer have their own note"
+    );
+
+    let (code, saved) = send(
+        &app,
+        "PUT",
+        &format!("{uri}/rsvp"),
+        Some(json!({ "guests": [], "note": " Gratulerer! " })),
+    )
+    .await;
+    assert_eq!(code, StatusCode::OK);
+    assert_eq!(saved["note"], "Gratulerer!");
+
+    let ola = guest_id(&initial, "Ola");
+    let per_guest = json!({ "guests": [{ "guest_id": ola, "note": "old shape" }] });
+    let (code, _) = send(&app, "PUT", &format!("{uri}/rsvp"), Some(per_guest)).await;
+    assert_eq!(code, StatusCode::UNPROCESSABLE_ENTITY);
+}

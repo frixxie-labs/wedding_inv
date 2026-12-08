@@ -5,8 +5,9 @@
 use std::collections::BTreeMap;
 
 use sqlx::{FromRow, PgPool};
+use time::{PrimitiveDateTime, macros::format_description};
 
-use crate::rsvp::Attendance;
+use crate::rsvp::{Attendance, Stay};
 
 /// One guest with their status for every event. An event missing from
 /// `attendance` means the guest is not invited to it.
@@ -15,8 +16,22 @@ pub struct GuestLine {
     pub group: String,
     pub name: String,
     pub dietary: String,
+    /// The group's greeting, repeated for each guest in it.
     pub note: String,
     pub attendance: BTreeMap<String, Attendance>,
+    /// The group's travel dates, repeated for each guest in it.
+    pub stay: Stay,
+}
+
+/// A local date and time as `YYYY-MM-DD HH:MM`, or empty when unknown.
+#[must_use]
+pub fn local_time_text(value: Option<PrimitiveDateTime>) -> String {
+    value
+        .and_then(|v| {
+            v.format(format_description!("[year]-[month]-[day] [hour]:[minute]"))
+                .ok()
+        })
+        .unwrap_or_default()
 }
 
 impl GuestLine {
@@ -70,6 +85,8 @@ struct Row {
     name: String,
     dietary: String,
     note: String,
+    arrival: Option<PrimitiveDateTime>,
+    departure: Option<PrimitiveDateTime>,
     event_id: Option<String>,
     attendance: Option<Attendance>,
 }
@@ -77,8 +94,8 @@ struct Row {
 /// All guests ordered by group and name, from the current database state.
 pub async fn guest_lines(pool: &PgPool) -> sqlx::Result<Vec<GuestLine>> {
     let rows = sqlx::query_as::<_, Row>(
-        "SELECT gu.id AS guest_id, g.label AS group_label, gu.name, gu.dietary, gu.note,
-                ei.event_id, ei.attendance
+        "SELECT gu.id AS guest_id, g.label AS group_label, gu.name, gu.dietary, g.note,
+                g.arrival, g.departure, ei.event_id, ei.attendance
          FROM guest gu
          JOIN invitation_group g ON g.id = gu.group_id
          LEFT JOIN event_invitation ei ON ei.guest_id = gu.id
@@ -98,6 +115,10 @@ pub async fn guest_lines(pool: &PgPool) -> sqlx::Result<Vec<GuestLine>> {
                 .iter()
                 .filter_map(|r| Some((r.event_id.clone()?, r.attendance?)))
                 .collect(),
+            stay: Stay {
+                arrival: rows[0].arrival,
+                departure: rows[0].departure,
+            },
         })
         .collect())
 }
@@ -121,6 +142,7 @@ mod tests {
                 .zip([d1, d2])
                 .filter_map(|(e, s)| s.map(|s| ((*e).to_owned(), s)))
                 .collect(),
+            stay: Stay::default(),
         })
     }
 

@@ -23,7 +23,8 @@ The web app proxies `/api/*` to the API, which mirrors the single-origin routing
 
 ```sh
 just admin group create "Nordmann" --guest Ola --guest Kari   # prints the private link once
-just admin import guests.csv          # columns: group,guest,events,dietary,note (events: day1;day2)
+just admin group note "Nordmann" "Gleder oss!"   # the invitation's greeting; "" clears it
+just admin import guests.csv          # columns: group,guest,events,dietary,note (events: day1;day2; note is per group)
 just admin group rotate "Nordmann"    # new link; the old one stops working
 just admin event set-deadline day1 2027-04-30T23:59:00+02:00   # or `none`
 just admin responses --event day2 --status attending
