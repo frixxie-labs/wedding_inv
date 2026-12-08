@@ -30,7 +30,7 @@ export const nb: Messages = {
 		transport: 'Transport',
 		baths: 'Termalbad',
 		bring: 'Ta med',
-		costs: 'Kostnader og hva som er inkludert',
+		costs: 'Kostnader',
 		return: 'Hjemreise'
 	},
 	details: { heading: 'Praktisk informasjon' },

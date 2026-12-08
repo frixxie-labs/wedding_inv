@@ -39,13 +39,9 @@
 			<h2 id="letter-title">{i18n.t.letter.heading}</h2>
 			<Ornament variant="divider" />
 			<div class="letter">
-				<DetailView detail={content.letter}>
-					{#snippet children(letter)}
-						{#each i18n.l(letter).split('\n\n') as paragraph, index (index)}<p>
-								{paragraph}
-							</p>{/each}
-					{/snippet}
-				</DetailView>
+				{#each i18n.l(content.letter).split('\n\n') as paragraph, index (index)}
+					<p>{paragraph}</p>
+				{/each}
 			</div>
 		</Card>
 

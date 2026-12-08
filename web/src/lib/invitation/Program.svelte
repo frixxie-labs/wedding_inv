@@ -49,8 +49,9 @@
 		<h2 id="day2-title">{i18n.l(day2.title)}</h2>
 		{@render date(day2)}
 		<p class="description">{i18n.l(day2.description)}</p>
-		<Timeline heading={i18n.t.day2.itinerary} items={day2.timeline} />
-		<PlaceView heading={i18n.t.day2.baths} place={day2.venue} />
+		{#if day2.venue.status !== 'tbc'}
+			<PlaceView heading={i18n.t.day2.baths} place={day2.venue} />
+		{/if}
 		<dl class="logistics">
 			{#each logistics as [label, detail] (label)}
 				<dt>{label}</dt>
@@ -94,7 +95,7 @@
 	.logistics {
 		margin: 2rem 0 0;
 		display: grid;
-		grid-template-columns: max-content 1fr;
+		grid-template-columns: fit-content(11rem) 1fr;
 		gap: 0.75rem 1.25rem;
 		padding-top: 1.5rem;
 		border-top: 1px solid var(--rule);

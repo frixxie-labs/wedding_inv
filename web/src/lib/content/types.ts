@@ -50,7 +50,7 @@ export type InfoItem = { readonly title: Localized; readonly body: Detail<Locali
 
 export type WeddingContent = {
 	readonly couple: Detail<string>;
-	readonly letter: Detail<Localized>;
+	readonly letter: Localized;
 	readonly day1: WeddingDay;
 	readonly day2: Excursion;
 	readonly details: readonly InfoItem[];

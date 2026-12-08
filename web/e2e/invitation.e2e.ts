@@ -11,6 +11,44 @@ test('placeholder invitation renders with privacy headers', async ({ page }) => 
 	await expect(page.getByText('Please reply using the personal link')).toBeVisible();
 });
 
+for (const { locale, heading, opening, provisional, tbc } of [
+	{
+		locale: 'en',
+		heading: 'Dear friends and family',
+		opening: 'we are getting married!',
+		provisional: 'to be confirmed',
+		tbc: 'To be confirmed'
+	},
+	{
+		locale: 'nb',
+		heading: 'Kjære venner og familie',
+		opening: 'vi skal gifte oss!',
+		provisional: 'ikke bekreftet',
+		tbc: 'Kommer senere'
+	},
+	{
+		locale: 'ru',
+		heading: 'Дорогие друзья и родные',
+		opening: 'мы женимся!',
+		provisional: 'уточняется',
+		tbc: 'Будет уточнено'
+	}
+]) {
+	test(`greeting has no confirmation notice in ${locale}, but details still do`, async ({ page }) => {
+		await page.goto(`/lang?to=${locale}`);
+
+		const greeting = page.getByRole('region', { name: heading });
+		await expect(greeting.getByText(opening)).toBeVisible();
+		await expect(greeting.locator('.tbc')).toHaveCount(0);
+		await expect(greeting).not.toContainText(provisional);
+		await expect(greeting).not.toContainText(tbc);
+		await expect(page.locator('#program').getByText(tbc, { exact: true }).first()).toBeVisible();
+		await expect(
+			page.locator('#details').getByText(`(${provisional})`, { exact: true }).first()
+		).toBeVisible();
+	});
+}
+
 test('API health is reachable through the same origin', async ({ request }) => {
 	const response = await request.get('/api/health');
 
