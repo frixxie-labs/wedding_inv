@@ -18,7 +18,7 @@ async function answerMixedHousehold(page: Page) {
 	await day(page, 'Ola', /The wedding day/)
 		.getByLabel('Joyfully accepts')
 		.check();
-	await day(page, 'Ola', /Zakopane/)
+	await day(page, 'Ola', /thermal baths/)
 		.getByLabel('Regretfully declines')
 		.check();
 	await guest(page, 'Ola').getByLabel('Dietary requirements or allergies').fill('Nut allergy');
@@ -30,11 +30,13 @@ async function answerMixedHousehold(page: Page) {
 
 async function expectMixedHouseholdSaved(page: Page) {
 	await expect(day(page, 'Ola', /The wedding day/).getByLabel('Joyfully accepts')).toBeChecked();
-	await expect(day(page, 'Ola', /Zakopane/).getByLabel('Regretfully declines')).toBeChecked();
+	await expect(day(page, 'Ola', /thermal baths/).getByLabel('Regretfully declines')).toBeChecked();
 	await expect(day(page, 'Kari', /The wedding day/).getByLabel('Joyfully accepts')).toBeChecked();
-	await expect(day(page, 'Kari', /Zakopane/).getByLabel('Joyfully accepts')).not.toBeChecked();
-	await expect(day(page, 'Kari', /Zakopane/).getByLabel('Regretfully declines')).not.toBeChecked();
-	await expect(guest(page, 'Per').getByRole('group', { name: /Zakopane/ })).toHaveCount(0);
+	await expect(day(page, 'Kari', /thermal baths/).getByLabel('Joyfully accepts')).not.toBeChecked();
+	await expect(
+		day(page, 'Kari', /thermal baths/).getByLabel('Regretfully declines')
+	).not.toBeChecked();
+	await expect(guest(page, 'Per').getByRole('group', { name: /thermal baths/ })).toHaveCount(0);
 	await expect(guest(page, 'Ola').getByLabel('Dietary requirements or allergies')).toHaveValue(
 		'Nut allergy'
 	);
@@ -81,13 +83,13 @@ test('a mixed household can reply and change the reply', async ({ page }) => {
 		'Ola: The wedding day – Joyfully accepts'
 	);
 
-	await day(page, 'Ola', /Zakopane/)
+	await day(page, 'Ola', /thermal baths/)
 		.getByLabel('Joyfully accepts')
 		.check();
 	await page.getByRole('button', { name: 'Update reply' }).click();
 	await expect(page.getByRole('status')).toContainText('Thank you!');
 	await page.reload();
-	await expect(day(page, 'Ola', /Zakopane/).getByLabel('Joyfully accepts')).toBeChecked();
+	await expect(day(page, 'Ola', /thermal baths/).getByLabel('Joyfully accepts')).toBeChecked();
 });
 
 test('a closed day cannot be changed while the other stays open', async ({ page }) => {
@@ -95,7 +97,7 @@ test('a closed day cannot be changed while the other stays open', async ({ page 
 	admin('event', 'set-deadline', 'day2', '2020-01-01T00:00:00Z');
 	try {
 		await page.goto(`/i/${token}`);
-		await expect(day(page, 'Ola', /Zakopane/).getByLabel('Joyfully accepts')).toBeDisabled();
+		await expect(day(page, 'Ola', /thermal baths/).getByLabel('Joyfully accepts')).toBeDisabled();
 		await day(page, 'Ola', /The wedding day/)
 			.getByLabel('Joyfully accepts')
 			.check();

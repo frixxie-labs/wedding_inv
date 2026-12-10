@@ -1,13 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-test('placeholder invitation renders with privacy headers', async ({ page }) => {
+test('invitation renders with privacy headers', async ({ page }) => {
 	const response = await page.goto('/');
 
 	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 	expect(response?.headers()['x-robots-tag']).toBe('noindex, nofollow');
 	expect(response?.headers()['referrer-policy']).toBe('same-origin');
-	await expect(page.getByText('to be confirmed').first()).toBeVisible();
 	await expect(page.getByText('Please reply using the personal link')).toBeVisible();
 });
 
@@ -34,9 +33,7 @@ for (const { locale, heading, opening, provisional, tbc } of [
 		tbc: 'Будет уточнено'
 	}
 ]) {
-	test(`greeting has no confirmation notice in ${locale}, but details still do`, async ({
-		page
-	}) => {
+	test(`greeting has no confirmation notice in ${locale}`, async ({ page }) => {
 		await page.goto(`/lang?to=${locale}`);
 
 		const greeting = page.getByRole('region', { name: heading });
@@ -44,10 +41,6 @@ for (const { locale, heading, opening, provisional, tbc } of [
 		await expect(greeting.locator('.tbc')).toHaveCount(0);
 		await expect(greeting).not.toContainText(provisional);
 		await expect(greeting).not.toContainText(tbc);
-		await expect(page.locator('#program').getByText(tbc, { exact: true }).first()).toBeVisible();
-		await expect(
-			page.locator('#details').getByText(`(${provisional})`, { exact: true }).first()
-		).toBeVisible();
 	});
 }
 
@@ -64,9 +57,9 @@ test('both days and their logistics are one tap from the top', async ({ page }) 
 
 	await expect(page).toHaveURL(/#program$/);
 	await expect(page.getByRole('heading', { name: 'The wedding day' })).toBeInViewport();
-	const day2 = page.getByRole('region', { name: 'A day in Zakopane' });
+	const day2 = page.getByRole('region', { name: 'A day at the thermal baths' });
 	await expect(day2.getByText('Meeting point')).toBeVisible();
-	await expect(day2.getByText('Swimwear, a towel and comfortable shoes.')).toBeVisible();
+	await expect(day2.getByText('A towel, swimwear and flip-flops.')).toBeVisible();
 	await expect(page.getByRole('link', { name: 'Open in maps' })).toHaveAttribute('rel', /noopener/);
 });
 
@@ -104,9 +97,9 @@ test('language choice persists and translates the page', async ({ page }) => {
 	await page.getByRole('link', { name: 'Русский' }).click();
 
 	await expect(page.locator('html')).toHaveAttribute('lang', 'ru-RU');
-	await expect(page.getByRole('heading', { name: 'День в Закопане' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'День в термальных бассейнах' })).toBeVisible();
 	await page.goto('/');
-	await expect(page.getByRole('heading', { name: 'День в Закопане' })).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'День в термальных бассейнах' })).toBeVisible();
 });
 
 test('the language switch only redirects to local paths', async ({ page }) => {
