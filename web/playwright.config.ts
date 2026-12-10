@@ -18,8 +18,9 @@ export default defineConfig({
 			timeout: 300_000
 		},
 		{
-			command: 'pnpm run build && pnpm run preview',
-			port: 4173,
+			// Bind explicitly: `localhost` can resolve to ::1 only (e.g. in Kubernetes runner pods).
+			command: 'pnpm run build && pnpm run preview --host 127.0.0.1',
+			url: 'http://127.0.0.1:4173/',
 			reuseExistingServer: !process.env.CI
 		}
 	]
