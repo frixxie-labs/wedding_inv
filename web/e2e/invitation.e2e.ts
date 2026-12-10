@@ -92,6 +92,24 @@ test('content does not overflow horizontally', async ({ page }) => {
 	expect(overflow).toBeLessThanOrEqual(0);
 });
 
+test('the favicon and home-screen icon are linked and served', async ({ page }) => {
+	await page.goto('/');
+
+	for (const [rel, type] of [
+		['icon', 'image/svg+xml'],
+		['apple-touch-icon', 'image/png']
+	]) {
+		const icon = await page.evaluate(async (rel) => {
+			const href = document.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`)?.href;
+			if (!href) return null;
+			const response = await fetch(href);
+			return { ok: response.ok, type: response.headers.get('content-type') };
+		}, rel);
+		expect(icon?.ok).toBe(true);
+		expect(icon?.type).toContain(type);
+	}
+});
+
 test('language choice persists and translates the page', async ({ page }) => {
 	await page.goto('/');
 	await page.getByRole('link', { name: 'Русский' }).click();
