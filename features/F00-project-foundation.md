@@ -6,10 +6,10 @@ A working skeleton of the web app, API, admin CLI and database. It runs locally 
 ## Requirements
 - `web/`: SvelteKit + TypeScript, server-rendered, and passes strict type checks.
 - `api/`: a Rust workspace with an Axum API binary and an admin CLI binary that share one library crate. Uses SQLx with versioned migrations in `api/migrations/`.
-- One origin: locally the SvelteKit dev server proxies `/api/*`, and in the cluster an Ingress does the routing.
+- One origin: locally the SvelteKit dev server proxies `/api/*`. In the cluster only the web app is public (through Caddy on the VPS) and it calls the API internally.
 - The API has a `/api/health` endpoint that checks the database.
 - Security headers on all responses: `X-Robots-Tag: noindex`, `Referrer-Policy: no-referrer`.
-- Container images for both services. In `deploy/`, Kubernetes manifests for the Deployments, Services, Ingress, PostgreSQL with a persistent volume, Secrets (only referenced, never committed) and a backup CronJob (`pg_dump` stored outside the cluster).
+- Container images for both services, published to GHCR on semver tags. Kubernetes manifests for the Deployments and Services live in `Frixxie/server-infra` (`applications/wedding-inv`). The database is `wedding` on the shared homelab PostgreSQL.
 - CI runs format, lint and tests for both projects. Local PostgreSQL runs through compose or a container.
 - Placeholder content only. All event details are marked "to be confirmed".
 
@@ -43,7 +43,7 @@ A working skeleton of the web app, API, admin CLI and database. It runs locally 
 - Dependencies: F00-1, F00-2.
 
 ### F00-5 Deploy to the homelab Kubernetes cluster
-- Scope: `deploy/` manifests for the Deployments, Services, Ingress (`/api` → api), PostgreSQL StatefulSet with a PVC, references to Secrets, and a migrate Job or init step. TLS and public exposure.
+- Scope: server-infra manifests for the Deployments and Services, Flux image automation, migrations on API start-up, and the `wedding` database on the shared PostgreSQL. TLS and public exposure through Caddy on the VPS.
 - Done when: the site is reachable over HTTPS on the domain, the headers are present, and the data survives a pod restart.
 - Dependencies: F00-1, F00-2; the domain and exposure decision.
 

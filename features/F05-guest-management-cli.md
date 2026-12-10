@@ -8,7 +8,7 @@ The couple manages the whole guest list and reviews responses from the terminal,
 - Bulk import of groups and guests from CSV, so the list need not be typed one at a time.
 - Summary counts per event and status. "Pending" is kept separate from "declined", and "not invited" from "pending".
 - Uses the same `core` domain rules as the API; no logic is duplicated.
-- Connects through `DATABASE_URL` (for production, `kubectl port-forward`). Nothing is exposed on the public API.
+- Connects through `DATABASE_URL` (for production, the shared homelab PostgreSQL). Nothing is exposed on the public API.
 - Destructive commands ask for confirmation or need `--yes`.
 
 ## Done when

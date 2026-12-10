@@ -33,3 +33,13 @@ just admin export guests.xlsx         # add --dietary for the venue list
 ```
 
 Links are only shown when they are created or rotated, because the database stores only a digest of each token. Exported workbooks contain personal data, so keep them private.
+
+## Deployment
+
+CI runs on the `arc-frixxie-runner` scale set. Pushing a semver tag publishes `ghcr.io/frixxie-labs/wedding_inv/api` and `ghcr.io/frixxie-labs/wedding_inv/web`, and Flux on the lebeaut cluster rolls out the newest tag:
+
+```sh
+git tag 0.2.0 main && git push origin 0.2.0
+```
+
+The manifests live in [server-infra](https://github.com/Frixxie/server-infra) under `applications/wedding-inv`. The API applies migrations on start-up against the `wedding` database on the shared homelab PostgreSQL. Only the web app is public, at https://wedding.frikk.io through Caddy, and it calls the API inside the cluster. To run the admin CLI against production, set `DATABASE_URL` to that database and `PUBLIC_BASE_URL=https://wedding.frikk.io`.

@@ -13,7 +13,7 @@ use wedding::{
 };
 
 /// Admin tool for the wedding invitation. Connects directly to the database;
-/// in production, reach it through `kubectl port-forward`.
+/// in production, point it at the shared homelab PostgreSQL.
 #[derive(Parser)]
 #[command(about, version)]
 struct Cli {

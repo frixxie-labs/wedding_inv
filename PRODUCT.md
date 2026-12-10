@@ -17,7 +17,7 @@ A personal digital wedding invitation in a warm, romantic stationery style for a
 
 - SvelteKit + TypeScript frontend; Rust (Axum, SQLx) backend that owns all business rules; PostgreSQL with versioned migrations.
 - One public origin: `/api/*` goes to Rust, everything else to SvelteKit. Two deployable services, no queue.
-- Hosting: the couple's homelab Kubernetes cluster. The web app and API are separate Deployments behind one Ingress (`/api/*` goes to the API), with PostgreSQL in the cluster on a persistent volume. The admin CLI reaches the database with `kubectl port-forward` or `kubectl exec`. *(Decision.)*
+- Hosting: the couple's homelab Kubernetes cluster (lebeaut). The web app and API are separate Deployments. Caddy on the public VPS terminates TLS and forwards to the web app, which calls the API inside the cluster, so `/api/*` is not public. The database is `wedding` on the homelab's shared PostgreSQL server, which the admin CLI reaches from the home network. *(Decision.)*
 - No plus-ones: only predefined guests can RSVP. *(Decision.)*
 - Event details stay as placeholders until confirmed, and the guest experience shows them as "to be confirmed". *(Decision.)*
 - Admin access is the CLI tool only. There are no public admin endpoints. Access comes from operator-held database credentials (and, if needed, a private network or SSH tunnel). No web login is needed. *(Decision: replaces the spec's admin-auth requirement.)*
@@ -54,7 +54,7 @@ F00 is added as an explicit enabler (the spec implies it in §5 and §6). Featur
 - **Plus-ones:** none. Only predefined guests can RSVP.
 - **Meal choices** are only collected if the venue requires them. Until that is confirmed, F04 collects only dietary needs and a note.
 - **Languages:** NO/EN/RU are confirmed. Lora, Alegreya and the decorative script must cover Cyrillic. Parisienne does not, so Russian needs a fallback or no script accents.
-- **Admin CLI against production:** connect through `kubectl port-forward` to the in-cluster PostgreSQL. Workbooks are written locally and must be treated as private.
+- **Admin CLI against production:** connect to the shared homelab PostgreSQL from the home network. Workbooks are written locally and must be treated as private.
 - **Homelab reliability:** a public HTTPS entry point (TLS certificate, DNS, and a tunnel or port forwarding), scheduled `pg_dump` backups stored off the cluster with a tested restore, and uptime around the wedding weekend all belong in F00 and the pre-wedding rehearsal.
 
 ## Recommended first slice
