@@ -43,3 +43,5 @@ git tag 0.2.0 main && git push origin 0.2.0
 ```
 
 The manifests live in [server-infra](https://github.com/Frixxie/server-infra) under `applications/wedding-inv`. The API applies migrations on start-up against the `wedding` database on the shared homelab PostgreSQL. Only the web app is public, at https://wedding.frikk.io through Caddy, and it calls the API inside the cluster. To run the admin CLI against production, set `DATABASE_URL` to that database and `PUBLIC_BASE_URL=https://wedding.frikk.io`.
+
+Both services log one JSON object per line to stdout (`timestamp`, `level`, `message` and fields), which the cluster's collector ships to VictoriaLogs. Query them with `kubernetes.pod_namespace:wedding-inv`. The web app logs each request with its route template, never the URL, so invitation tokens stay out of the logs.
