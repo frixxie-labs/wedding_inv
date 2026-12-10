@@ -34,7 +34,9 @@ for (const { locale, heading, opening, provisional, tbc } of [
 		tbc: 'Будет уточнено'
 	}
 ]) {
-	test(`greeting has no confirmation notice in ${locale}, but details still do`, async ({ page }) => {
+	test(`greeting has no confirmation notice in ${locale}, but details still do`, async ({
+		page
+	}) => {
 		await page.goto(`/lang?to=${locale}`);
 
 		const greeting = page.getByRole('region', { name: heading });
